@@ -116,7 +116,12 @@ http://127.0.0.1:5000
 
 ## Deployment
 
-The application is configured for deployment on Hugging Face Spaces using Docker and Gunicorn.
+AeroPredict AI is configured for cloud deployment on Vercel using its Python runtime and Flask framework.
+
+The application loads the trained ANN model and saved preprocessing objects to generate real-time sound pressure predictions.
+
+Deployment Platform: Vercel
+
 
 ## Limitations
 
