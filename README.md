@@ -116,11 +116,32 @@ http://127.0.0.1:5000
 
 ## Deployment
 
-AeroPredict AI is configured for cloud deployment on Vercel using its Python runtime and Flask framework.
+AeroPredict AI is deployed on Vercel using Flask and lightweight NumPy-based ANN inference.
 
-The application loads the trained ANN model and saved preprocessing objects to generate real-time sound pressure predictions.
+The original ANN was trained using TensorFlow and Keras. Its trained weights, biases, and preprocessing parameters were exported into a compressed NumPy file to overcome serverless deployment size limitations.
 
-Deployment Platform: Vercel
+The optimized inference engine reproduces the original neural network calculations without requiring TensorFlow on the deployment server.
+
+## Live Application
+
+[Launch AeroPredict AI](https://aero-predict-ai-amber.vercel.app/)
+
+## Model Export
+
+To export the trained TensorFlow model into the lightweight inference format:
+
+```bash
+pip install -r requirements-training.txt
+python export_model.py
+```
+
+## Run Locally
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
 
 
 ## Limitations
