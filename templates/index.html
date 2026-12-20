@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroPredict AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="logo">≈</div>
+            <div>
+                <h2>AeroPredict<span> AI</span></h2>
+                <p>Intelligent Aeroacoustics</p>
+            </div>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            Model Online
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="tag">ARTIFICIAL NEURAL NETWORK</div>
+
+            <h1>Predict the <span>sound of flight.</span></h1>
+
+            <p>
+                An intelligent machine learning application for predicting
+                airfoil sound pressure levels using aerodynamic parameters.
+            </p>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>R² SCORE</p>
+                <h2>0.921</h2>
+                <small>Lab Task 4 test performance</small>
+            </div>
+
+            <div class="stat-card">
+                <p>TEST RMSE</p>
+                <h2>1.9897 <span>dB</span></h2>
+                <small>Root mean squared error</small>
+            </div>
+
+            <div class="stat-card">
+                <p>DATASET SIZE</p>
+                <h2>1,503</h2>
+                <small>Experimental observations</small>
+            </div>
+        </section>
+
+        <section class="dashboard">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="section-label">01 / PARAMETERS</div>
+                        <h2>Input Parameters</h2>
+                        <p>Enter the aerodynamic feature values.</p>
+                    </div>
+                </div>
+
+                {% if error is not none %}
+                <div class="error" role="alert">{{ error }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('predict') }}" method="POST">
+
+                    <div class="form-grid">
+
+                        {% for name in features %}
+
+                        <div class="input-group">
+                            <label for="{{ name }}">
+                                {{ fields[name]['label'] }}
+                            </label>
+
+                            <div class="input-wrapper">
+                                <input
+                                    type="number"
+                                    step="any"
+                                    id="{{ name }}"
+                                    name="{{ name }}"
+                                    value="{{ values.get(name, '') }}"
+                                    placeholder="{{ fields[name]['sample'] }}"
+                                    data-example="{{ fields[name]['sample'] }}"
+                                    required
+                                >
+
+                                <span class="unit">
+                                    {{ fields[name]['unit'] }}
+                                </span>
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <button class="predict-btn" type="submit">
+                        Predict Sound Pressure →
+                    </button>
+
+                    <div class="form-actions">
+                        <button type="button" class="secondary-btn" id="sample-btn">
+                            Load Example
+                        </button>
+
+                        <a class="secondary-btn" href="{{ url_for('home') }}">
+                            Reset Form
+                        </a>
+                    </div>
+
+                    <p class="form-note">
+                        For reliable estimates, use values within the model's
+                        training data range.
+                    </p>
+
+                </form>
+            </div>
+
+            <div class="panel result-panel">
+
+                <div class="section-label">02 / ANALYSIS</div>
+
+                <h2>Prediction Result</h2>
+
+                <p>ANN-generated sound pressure estimation.</p>
+
+                <div class="prediction-display" aria-live="polite">
+
+                    <svg class="prediction-arc" viewBox="0 0 260 170"
+                         aria-hidden="true">
+
+                        <path
+                            d="M 25 135 A 105 105 0 0 1 235 135"
+                            fill="none"
+                            stroke="#233449"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                        />
+
+                        <path
+                            d="M 25 135 A 105 105 0 0 1 210 67"
+                            fill="none"
+                            stroke="#22d3ee"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            opacity="{{ 1 if prediction is not none else 0.3 }}"
+                        />
+
+                    </svg>
+
+                    <div class="prediction-value">
+
+                        {% if prediction is not none %}
+                        <h2>{{ "%.2f"|format(prediction) }}</h2>
+                        {% else %}
+                        <h2>--</h2>
+                        {% endif %}
+
+                        <span>DECIBELS (dB)</span>
+                    </div>
+                </div>
+
+                {% if prediction is not none %}
+
+                <div class="result-message success">
+                    Prediction generated successfully
+                </div>
+
+                {% else %}
+
+                <div class="result-message">
+                    Enter parameters to generate a prediction.
+                </div>
+
+                {% endif %}
+
+                <div class="model-details">
+
+                    <h3>Model Information</h3>
+
+                    <div class="detail">
+                        <span>Activation Function</span>
+                        <strong>ReLU</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Loss Function</span>
+                        <strong>Huber</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Optimizer</span>
+                        <strong>Adam</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Problem Type</span>
+                        <strong>Regression</strong>
+                    </div>
+
+                    <div class="detail">
+                        <span>Architecture</span>
+                        <strong>5 → 64 → 32 → 1</strong>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="about">
+            <div class="about-icon">AI</div>
+
+            <div>
+                <h3>About the Model</h3>
+                <p>
+                    AeroPredict AI uses an Artificial Neural Network trained
+                    on the Airfoil Self-Noise dataset from the UCI Machine
+                    Learning Repository to estimate scaled sound pressure levels.
+                </p>
+            </div>
+
+            <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self-noise"
+               target="_blank" rel="noopener noreferrer">
+                View Dataset ↗
+            </a>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AeroPredict AI | ANN Lab Task 05</p>
+        <p>Developed by Waji Ul Hassan</p>
+        <p>Powered by TensorFlow, Keras and Flask</p>
+    </footer>
+
+    <script>
+        document.getElementById('sample-btn').addEventListener('click', () => {
+            document.querySelectorAll('[data-example]').forEach(input => {
+                input.value = input.dataset.example;
+            });
+        });
+    </script>
+
+</body>
+</html>
