@@ -1,27 +1,8 @@
 from flask import Flask, render_template, request
-from pathlib import Path
-import tensorflow as tf
-import pandas as pd
+from inference import features, predict_sound_pressure
 import numpy as np
-import joblib
 
 app = Flask(__name__)
-
-BASE_DIR = Path(__file__).resolve().parent
-
-model = tf.keras.models.load_model(
-    BASE_DIR / 'models' / 'ann_model.keras',
-    compile=False
-)
-
-preprocessing = joblib.load(
-    BASE_DIR / 'models' / 'preprocessing.joblib'
-)
-
-imputer = preprocessing['imputer']
-scaler = preprocessing['scaler']
-target_scaler = preprocessing['target_scaler']
-features = preprocessing['features']
 
 fields = {
     'Frequency': {
@@ -110,24 +91,7 @@ def predict():
         numbers.append(number)
 
     try:
-        input_data = pd.DataFrame(
-            [numbers],
-            columns=features
-        )
-
-        input_imputed = imputer.transform(input_data)
-        input_scaled = scaler.transform(input_imputed)
-
-        prediction_scaled = model.predict(
-            input_scaled,
-            verbose=0
-        )
-
-        prediction = target_scaler.inverse_transform(
-            prediction_scaled
-        )
-
-        result = float(prediction[0][0])
+        result = float(predict_sound_pressure(numbers)[0])
 
         if not np.isfinite(result):
             raise ValueError('Invalid prediction')
